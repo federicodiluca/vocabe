@@ -1,0 +1,49 @@
+# Aggiornamenti di Dependabot: si provano sempre e, se passano, quelli minori e di patch si uniscono da soli.
+# I salti di versione principale (es. da 7 a 8) restano aperti e li decide Federico.
+name: Aggiornamenti Dependabot
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  prova:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.19.1
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run words:validate
+      - run: npm run build
+
+  # Lavoro separato: solo qui ci sono i permessi di scrittura, e qui non gira codice delle dipendenze.
+  unisci:
+    needs: prova
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: dependabot/fetch-metadata@v2
+        id: dati
+      - name: Unisce gli aggiornamenti minori e di patch
+        if: contains(fromJSON('["version-update:semver-minor", "version-update:semver-patch"]'), steps.dati.outputs.update-type)
+        run: |
+          gh pr merge "$PR" --squash --match-head-commit "$SHA"
+          # Un'unione fatta da un workflow non fa partire la pubblicazione: va avviata a mano.
+          gh workflow run deploy.yml --ref main
