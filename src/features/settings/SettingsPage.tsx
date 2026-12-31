@@ -218,6 +218,10 @@ export function SettingsPage() {
         >
           Federico Di Luca
         </a>
+        <span className="mx-2">·</span>
+        <a href="mailto:vocabe@federicodiluca.com" className="underline">
+          vocabe@federicodiluca.com
+        </a>
       </p>
 
       <InviteSheet open={inviteOpen} onClose={() => setInviteOpen(false)} />

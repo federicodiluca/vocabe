@@ -89,7 +89,7 @@ function shell({ title, description, canonical, jsonLd, body }) {
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
 </head>
 <body><div class="wrap">${body}
-<footer>Un progetto di <a href="https://federicodiluca.com/" rel="author">Federico Di Luca</a> · <a href="${BASE}privacy/">Privacy</a></footer></div></body>
+<footer>Un progetto di <a href="https://federicodiluca.com/" rel="author">Federico Di Luca</a> · <a href="${BASE}privacy/">Privacy</a> · <a href="mailto:vocabe@federicodiluca.com">vocabe@federicodiluca.com</a></footer></div></body>
 </html>
 `
 }
